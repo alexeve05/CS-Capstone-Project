@@ -4,12 +4,14 @@ export interface Track {
   id: string;
   title: string;
   band: string;
+  bandId?: string;
+  bandPhoto?: string;
   audioPath: string;
   coverArt?: string;
   albumId?: string;
   albumTitle?: string;
   albumTrackCount?: number;
-  albumTotalDuration?: number; 
+  albumTotalDuration?: number;
 }
 
 interface PlayerState {

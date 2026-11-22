@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useEffect, useState } from "react";
+import Link from "next/link";
 import { usePlayerStore } from "@/store/usePlayerStore";
 import {
   Play,
@@ -11,6 +12,7 @@ import {
   VolumeX,
   SkipBack,
   SkipForward,
+  Disc3,
 } from "lucide-react";
 
 function formatTime(seconds: number): string {
@@ -43,7 +45,7 @@ export default function AudioPlayer() {
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [isSeeking, setIsSeeking] = useState(false);
-  
+
   // Sync play/pause with HTMLAudioElement
   useEffect(() => {
     if (!audioRef.current) return;
@@ -53,7 +55,7 @@ export default function AudioPlayer() {
       audioRef.current.pause();
     }
   }, [isPlaying, currentTrack]);
-  
+
   // Sync volume/mute with HTMLAudioElement
   useEffect(() => {
     if (!audioRef.current) return;
@@ -72,6 +74,7 @@ export default function AudioPlayer() {
   const hasNext = queue.length > 0 && currentIndex < queue.length - 1;
   const totalTracks = currentTrack.albumTrackCount ?? queue.length;
   const trackNumber = currentIndex >= 0 ? currentIndex + 1 : 1;
+  const bandInitial = currentTrack.band?.trim()?.[0]?.toUpperCase() || "MS";
 
   const handleSeekChange = (value: number) => {
     setCurrentTime(value);
@@ -84,6 +87,19 @@ export default function AudioPlayer() {
       audioRef.current.currentTime = value;
     }
   };
+
+  const renderBandPhoto= () =>
+    currentTrack.bandPhoto ? (
+      <img
+        src={currentTrack.bandPhoto}
+        alt={`${currentTrack.band} photo`}
+        className="w-5 h-5 rounded-full object-cover border border-stone-300 shrink-0"
+      />
+    ) : (
+      <span className="w-5 h-5 rounded-full bg-stone-200 text-stone-700 text-[10px] font-bold flex items-center justify-center border border-stone-300 shrink-0">
+        {bandInitial}
+      </span>
+    );
 
   return (
     <>
@@ -172,13 +188,31 @@ export default function AudioPlayer() {
                   MS
                 </div>
               )}
-              <div className="truncate pr-2">
-                <p className="text-sm font-bold text-stone-900 truncate">
-                  {currentTrack.title}
-                </p>
-                <p className="text-xs font-medium text-stone-500 truncate">
-                  {currentTrack.band}
-                </p>
+
+              <div className="flex-1 min-w-0 pr-2">
+                <div className="flex items-center gap-2 min-w-0">
+                  <p className="text-sm font-bold text-stone-900 truncate">
+                    {currentTrack.title}
+                  </p>
+                  <span className="text-stone-400 text-xs shrink-0">·</span>
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    {renderBandPhoto()}
+                    {currentTrack.bandId ? (
+                      <Link
+                        href={`/bands/${currentTrack.bandId}`}
+                        className="text-xs font-medium text-stone-600 hover:text-stone-900 hover:underline truncate transition"
+                        title={`View ${currentTrack.band} profile`}
+                      >
+                        {currentTrack.band}
+                      </Link>
+                    ) : (
+                      <span className="text-xs font-medium text-stone-500 truncate">
+                        {currentTrack.band}
+                      </span>
+                    )}
+                  </div>
+                </div>
+
                 {(totalTracks > 1 || currentTrack.albumTotalDuration) && (
                   <p className="text-[11px] text-stone-500 truncate mt-0.5 tabular-nums">
                     Track {trackNumber} of {totalTracks}
@@ -186,6 +220,23 @@ export default function AudioPlayer() {
                       ? ` · ${formatTime(currentTrack.albumTotalDuration)} album`
                       : ""}
                   </p>
+                )}
+
+                {currentTrack.albumId && (
+                  <Link
+                    href={`/albums/${currentTrack.albumId}`}
+                    className="mt-1 inline-flex items-center gap-1 px-1.5 py-0.5 text-[11px] font-medium text-stone-700 hover:text-stone-900 bg-stone-200/80 hover:bg-stone-200 rounded transition max-w-full"
+                    title={
+                      currentTrack.albumTitle
+                        ? `Go to ${currentTrack.albumTitle}`
+                        : "Go to album"
+                    }
+                  >
+                    <Disc3 size={12} className="shrink-0" />
+                    <span className="truncate">
+                      {currentTrack.albumTitle || "Album"}
+                    </span>
+                  </Link>
                 )}
               </div>
             </div>
