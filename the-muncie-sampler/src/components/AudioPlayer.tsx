@@ -13,6 +13,9 @@ import {
   SkipBack,
   SkipForward,
   Disc3,
+  Heart,
+  ListPlus,
+  Check,
 } from "lucide-react";
 
 function formatTime(seconds: number): string {
@@ -31,6 +34,8 @@ export default function AudioPlayer() {
     isExpanded,
     volume,
     isMuted,
+    likedTrackIds,
+    playlistTrackIds,
     nextTrack,
     prevTrack,
     togglePlay,
@@ -39,12 +44,15 @@ export default function AudioPlayer() {
     closePlayer,
     setVolume,
     toggleMute,
+    toggleLikeTrack,
+    addToPlaylist,
   } = usePlayerStore();
 
   const audioRef = useRef<HTMLAudioElement>(null);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [isSeeking, setIsSeeking] = useState(false);
+  const [justAdded, setJustAdded] = useState(false);
 
   // Sync play/pause with HTMLAudioElement
   useEffect(() => {
@@ -66,6 +74,7 @@ export default function AudioPlayer() {
   useEffect(() => {
     setCurrentTime(0);
     setDuration(0);
+    setJustAdded(false);
   }, [currentTrack?.id]);
 
   if (!currentTrack) return null;
@@ -75,6 +84,8 @@ export default function AudioPlayer() {
   const totalTracks = currentTrack.albumTrackCount ?? queue.length;
   const trackNumber = currentIndex >= 0 ? currentIndex + 1 : 1;
   const bandInitial = currentTrack.band?.trim()?.[0]?.toUpperCase() || "MS";
+  const isLiked = likedTrackIds.includes(currentTrack.id);
+  const isInPlaylist = playlistTrackIds.includes(currentTrack.id);
 
   const handleSeekChange = (value: number) => {
     setCurrentTime(value);
@@ -88,7 +99,13 @@ export default function AudioPlayer() {
     }
   };
 
-  const renderBandPhoto= () =>
+  const handleAddToPlaylist = () => {
+    addToPlaylist(currentTrack.id);
+    setJustAdded(true);
+    setTimeout(() => setJustAdded(false), 1500);
+  };
+
+  const renderBandPhoto = () =>
     currentTrack.bandPhoto ? (
       <img
         src={currentTrack.bandPhoto}
@@ -298,9 +315,52 @@ export default function AudioPlayer() {
               </div>
             </div>
 
-            {/* Right (volume, minimize, close) */}
-            <div className="flex items-center justify-end gap-2 w-1/3">
-              <div className="hidden sm:flex items-center gap-1.5 mr-2">
+            {/* Right (like, add to playlist, volume, minimize, close) */}
+            <div className="flex items-center justify-end gap-1.5 w-1/3">
+              <button
+                onClick={() => toggleLikeTrack(currentTrack.id)}
+                className={`p-2 rounded-lg transition cursor-pointer ${
+                  isLiked
+                    ? "text-red-600 bg-red-50 hover:bg-red-100"
+                    : "text-stone-500 hover:text-stone-900 hover:bg-stone-200"
+                }`}
+                aria-label={isLiked ? "Unlike track" : "Like track"}
+                aria-pressed={isLiked}
+                title={isLiked ? "Unlike track" : "Like track"}
+              >
+                <Heart size={18} className={isLiked ? "fill-current" : ""} />
+              </button>
+
+              <button
+                onClick={handleAddToPlaylist}
+                className={`inline-flex items-center gap-1 px-2 py-1.5 text-xs font-medium rounded-lg transition cursor-pointer ${
+                  justAdded
+                    ? "text-emerald-800 bg-emerald-100"
+                    : isInPlaylist
+                      ? "text-stone-900 bg-stone-200 hover:bg-stone-300"
+                      : "text-stone-600 hover:text-stone-900 hover:bg-stone-200"
+                }`}
+                aria-label="Add to playlist"
+                title={
+                  isInPlaylist ? "Added to playlist" : "Add to playlist"
+                }
+              >
+                {justAdded || isInPlaylist ? (
+                  <>
+                    <Check size={15} />
+                    <span className="hidden lg:inline">
+                      {justAdded ? "Added" : "In Playlist"}
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <ListPlus size={16} />
+                    <span className="hidden lg:inline">Playlist</span>
+                  </>
+                )}
+              </button>
+
+              <div className="hidden sm:flex items-center gap-1.5 mx-1">
                 <button
                   onClick={toggleMute}
                   className="p-1.5 text-stone-600 hover:text-stone-900 hover:bg-stone-200 rounded-lg transition cursor-pointer"

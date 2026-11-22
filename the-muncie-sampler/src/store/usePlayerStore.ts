@@ -22,6 +22,8 @@ interface PlayerState {
   isExpanded: boolean;
   volume: number;
   isMuted: boolean;
+  likedTrackIds: string[];
+  playlistTrackIds: string[];
   playTrack: (track: Track) => void;
   playQueue: (tracks: Track[], startIndex?: number) => void;
   nextTrack: () => void;
@@ -32,6 +34,8 @@ interface PlayerState {
   closePlayer: () => void;
   setVolume: (volume: number) => void;
   toggleMute: () => void;
+  toggleLikeTrack: (trackId?: string) => void;
+  addToPlaylist: (trackId?: string) => void;
 }
 
 export const usePlayerStore = create<PlayerState>((set, get) => ({
@@ -42,6 +46,8 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
   isExpanded: true,
   volume: 1,
   isMuted: false,
+  likedTrackIds: [],
+  playlistTrackIds: [],
 
   playTrack: (track) =>
     set({
@@ -102,4 +108,30 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
       isMuted: volume === 0,
     }),
   toggleMute: () => set((state) => ({ isMuted: !state.isMuted })),
+
+  toggleLikeTrack: (trackId) => {
+    const targetId = trackId ?? get().currentTrack?.id;
+    if (!targetId) return;
+    set((state) => {
+      const exists = state.likedTrackIds.includes(targetId);
+      return {
+        likedTrackIds: exists
+          ? state.likedTrackIds.filter((id) => id !== targetId)
+          : [...state.likedTrackIds, targetId],
+      };
+    });
+  },
+
+  addToPlaylist: (trackId) => {
+    const targetId = trackId ?? get().currentTrack?.id;
+    if (!targetId) return;
+    set((state) => {
+      if (state.playlistTrackIds.includes(targetId)) {
+        return state;
+      }
+      return {
+        playlistTrackIds: [...state.playlistTrackIds, targetId],
+      };
+    });
+  },
 }));
