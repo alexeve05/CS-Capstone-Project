@@ -155,3 +155,64 @@ export function getAlbumGenres(album: CompilationAlbum): string[] {
 export function getAlbumBands(album: CompilationAlbum): string[] {
   return Array.from(new Set(album.tracks.map((track) => track.band)));
 }
+
+export function getAllGenres(albums: CompilationAlbum[]): string[] {
+  return Array.from(
+    new Set(albums.flatMap((album) => album.tracks.map((track) => track.genre))),
+  );
+}
+
+export function filterAlbums(
+  albums: CompilationAlbum[],
+  searchQuery: string,
+  selectedGenre: string,
+): CompilationAlbum[] {
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+
+  return albums.filter((album) => {
+    const matchesGenre =
+      selectedGenre === "All" ||
+      album.tracks.some((track) => track.genre === selectedGenre);
+
+    if (!matchesGenre) return false;
+    if (!normalizedQuery) return true;
+
+    const albumMatches =
+      album.title.toLowerCase().includes(normalizedQuery) ||
+      String(album.releaseYear).includes(normalizedQuery) ||
+      `vol. ${album.volumeNumber}`.includes(normalizedQuery);
+
+    if (albumMatches) return true;
+
+    return album.tracks.some(
+      (track) =>
+        track.title.toLowerCase().includes(normalizedQuery) ||
+        track.band.toLowerCase().includes(normalizedQuery) ||
+        track.genre.toLowerCase().includes(normalizedQuery),
+    );
+  });
+}
+
+export type AlbumSortOption = "newest" | "oldest" | "title-asc" | "title-desc";
+
+export function sortAlbums(
+  albums: CompilationAlbum[],
+  sortBy: AlbumSortOption,
+): CompilationAlbum[] {
+  const copy = [...albums];
+  switch (sortBy) {
+    case "oldest":
+      return copy.sort(
+        (a, b) => a.releaseYear - b.releaseYear || a.volumeNumber - b.volumeNumber,
+      );
+    case "title-asc":
+      return copy.sort((a, b) => a.title.localeCompare(b.title));
+    case "title-desc":
+      return copy.sort((a, b) => b.title.localeCompare(a.title));
+    case "newest":
+    default:
+      return copy.sort(
+        (a, b) => b.releaseYear - a.releaseYear || b.volumeNumber - a.volumeNumber,
+      );
+  }
+}
