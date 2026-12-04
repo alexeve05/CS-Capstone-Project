@@ -19,6 +19,12 @@ export default defineConfig({
       provider: "v8",
       reporter: ["text", "html"],
       include: [
+        "src/lib/auth.ts",
+        "src/lib/auth-client.ts",
+        "src/app/api/auth/[...all]/route.ts",
+        "src/app/login/page.tsx",
+        "src/app/account/page.tsx",
+        "src/components/Navbar.tsx",
         "src/store/usePlayerStore.ts",
         "src/components/AudioPlayer.tsx",
         "src/app/page.tsx",
