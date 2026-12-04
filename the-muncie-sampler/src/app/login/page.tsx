@@ -8,10 +8,11 @@ const MIN_NAME_LENGTH = 3;
 const MIN_PASSWORD_LENGTH = 8;
 
 const inputClass =
-  "w-full rounded-lg border border-zinc-700 bg-zinc-950 px-3.5 py-3 text-white focus:border-red-500 focus:outline-none disabled:opacity-60";
-const labelClass = "mb-1.5 block text-sm font-medium text-zinc-300";
+  "w-full rounded-xl border border-stone-300 bg-stone-50 px-3.5 py-3 text-stone-900 focus:border-stone-900 focus:bg-white focus:outline-none transition disabled:opacity-60";
+const labelClass = "mb-1.5 block text-sm font-semibold text-stone-700";
 const hintClass = "text-xs";
-const linkClass = "text-red-400 hover:underline disabled:opacity-60";
+const linkClass =
+  "font-semibold text-stone-900 underline-offset-2 hover:underline cursor-pointer disabled:opacity-60";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -93,21 +94,21 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex justify-center py-12">
-      <div className="w-full max-w-md rounded-2xl border border-zinc-800 bg-zinc-900 p-8 sm:p-10">
-        <h1 className="text-3xl font-bold text-white">
+    <div className="flex justify-center px-4 py-16">
+      <div className="w-full max-w-md rounded-2xl border-2 border-stone-900 bg-white p-8 sm:p-10 shadow-[0_4px_0_0_rgba(28,25,23,0.06)]">
+        <h1 className="text-3xl font-extrabold tracking-tight text-stone-900">
           {isRegistering ? "Create an account" : "Log in"}
         </h1>
-        <p className="mt-2 mb-8 text-zinc-400">
+        <p className="mt-2 mb-8 text-stone-600">
           {isRegistering
             ? "Choose an email, username, and password."
-            : "Wecome back."}
+            : "Welcome back."}
         </p>
 
         {errorMessage && (
           <div
             role="alert"
-            className="mb-5 rounded-lg border border-red-900 bg-red-950 px-3.5 py-3 text-sm text-red-300"
+            className="mb-5 rounded-xl border border-red-200 bg-red-50 px-3.5 py-3 text-sm font-medium text-red-700"
           >
             {errorMessage}
           </div>
@@ -150,7 +151,7 @@ export default function LoginPage() {
               <p
                 id="name-hint"
                 className={`${hintClass} mt-1.5 ${
-                  nameTooShort ? "text-red-400" : "text-zinc-500"
+                  nameTooShort ? "font-medium text-red-600" : "text-stone-500"
                 }`}
               >
                 {nameTooShort
@@ -181,7 +182,7 @@ export default function LoginPage() {
                 <p
                   id="password-hint"
                   className={`${hintClass} ${
-                    passwordTooShort ? "text-red-400" : "text-zinc-500"
+                    passwordTooShort ? "font-medium text-red-600" : "text-stone-500"
                   }`}
                 >
                   {passwordTooShort
@@ -204,13 +205,13 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={isPending}
-            className="mt-1 w-full rounded-lg bg-red-600 py-3 font-semibold text-white hover:bg-red-500 disabled:opacity-60"
+            className="mt-1 w-full rounded-xl bg-stone-900 py-3 font-semibold text-white hover:bg-stone-800 transition cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
           >
             {isPending ? "Please wait" : isRegistering ? "Sign up" : "Log in"}
           </button>
         </form>
 
-        <p className="mt-8 text-center text-sm text-zinc-400">
+        <p className="mt-8 text-center text-sm text-stone-600">
           {isRegistering ? "Already have an account? " : "New user? "}
           <button
             type="button"
