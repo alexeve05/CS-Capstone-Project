@@ -8,11 +8,15 @@ import {
   sampleAlbums,
   type CompilationAlbum,
 } from "@/Sampledata/sampleAlbums";
+import AlbumTracklistSidebar from "@/components/AlbumTracklistSidebar";
 import { usePlayerStore } from "@/store/usePlayerStore";
 
 export default function AlbumsPage() {
   const { currentTrack, isPlaying, playQueue, togglePlay } = usePlayerStore();
   const [selectedAlbumId, setSelectedAlbumId] = useState<string | null>(null);
+
+  const selectedAlbum =
+    sampleAlbums.find((album) => album.id === selectedAlbumId) ?? null;
 
   const handleSelectAlbum = (album: CompilationAlbum) => {
     setSelectedAlbumId(album.id);
@@ -118,6 +122,11 @@ export default function AlbumsPage() {
           );
         })}
       </div>
+
+      <AlbumTracklistSidebar
+        album={selectedAlbum}
+        onClose={() => setSelectedAlbumId(null)}
+      />
     </div>
   );
 }
