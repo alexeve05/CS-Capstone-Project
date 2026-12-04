@@ -102,11 +102,13 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
       currentIndex: -1,
       isPlaying: false,
     }),
-  setVolume: (volume) =>
+  setVolume: (volume) => {
+    const clamped = Math.max(0, Math.min(1, volume));
     set({
-      volume: Math.max(0, Math.min(1, volume)),
-      isMuted: volume === 0,
-    }),
+      volume: clamped,
+      isMuted: clamped === 0,
+    });
+  },
   toggleMute: () => set((state) => ({ isMuted: !state.isMuted })),
 
   toggleLikeTrack: (trackId) => {
