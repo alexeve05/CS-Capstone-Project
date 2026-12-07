@@ -134,6 +134,48 @@ describe("AudioPlayer", () => {
     expect(playMock).toHaveBeenCalledTimes(2);
   });
 
+  it("ignores AbortError on rapid track switches and rewinds when tracks share audioPath", async () => {
+    const consoleErrorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const abortError = Object.assign(new Error("The operation was aborted."), {
+      name: "AbortError",
+    });
+    playMock.mockRejectedValueOnce(abortError);
+
+    const sharedAudioTrackB: Track = {
+      ...minimalTrack,
+      id: "t-shared",
+      audioPath: fullTrack.audioPath,
+    };
+
+    usePlayerStore.getState().playQueue([fullTrack, sharedAudioTrackB], 0);
+    const { container } = render(<AudioPlayer />);
+    const audio = container.querySelector("audio") as HTMLAudioElement;
+
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(consoleErrorSpy).not.toHaveBeenCalled();
+
+    let currentTimeVal = 42;
+    Object.defineProperty(audio, "currentTime", {
+      configurable: true,
+      get: () => currentTimeVal,
+      set: (v: number) => {
+        currentTimeVal = v;
+      },
+    });
+    Object.defineProperty(audio, "duration", { configurable: true, value: 180 });
+    fireEvent.durationChange(audio);
+    expect(screen.getByText("3:00")).toBeInTheDocument();
+
+    act(() => {
+      usePlayerStore.getState().nextTrack();
+    });
+
+    expect(currentTimeVal).toBe(0);
+    expect(screen.getByText("3:00")).toBeInTheDocument();
+  });
+
   it("handles metadata, time updates, seeking, and track end transitions", () => {
     usePlayerStore.getState().playQueue([fullTrack, minimalTrack], 0);
     const { container } = render(<AudioPlayer />);

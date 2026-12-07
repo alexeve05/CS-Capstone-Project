@@ -49,19 +49,72 @@ export default function AudioPlayer() {
   } = usePlayerStore();
 
   const audioRef = useRef<HTMLAudioElement>(null);
+  const prevTrackRef = useRef<{ id: string; audioPath: string } | null>(null);
+  const [trackedTrack, setTrackedTrack] = useState<{
+    id: string;
+    audioPath: string;
+  } | null>(null);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [isSeeking, setIsSeeking] = useState(false);
   const [justAdded, setJustAdded] = useState(false);
 
-  // Sync play/pause with HTMLAudioElement
-  useEffect(() => {
-    if (!audioRef.current) return;
-    if (isPlaying) {
-      audioRef.current.play().catch(console.error);
-    } else {
-      audioRef.current.pause();
+  if ((currentTrack?.id ?? null) !== (trackedTrack?.id ?? null)) {
+    const srcChanged = currentTrack?.audioPath !== trackedTrack?.audioPath;
+    setTrackedTrack(
+      currentTrack
+        ? { id: currentTrack.id, audioPath: currentTrack.audioPath }
+        : null,
+    );
+    setCurrentTime(0);
+    setJustAdded(false);
+    if (srcChanged) {
+      setDuration(0);
     }
+  }
+
+  // Sync track transitions and play/pause with HTMLAudioElement
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio || !currentTrack) {
+      prevTrackRef.current = null;
+      return;
+    }
+
+    const prev = prevTrackRef.current;
+    const trackChanged = prev?.id !== currentTrack.id;
+    const srcChanged = prev?.audioPath !== currentTrack.audioPath;
+    prevTrackRef.current = {
+      id: currentTrack.id,
+      audioPath: currentTrack.audioPath,
+    };
+
+    if (trackChanged && !srcChanged) {
+      try {
+        audio.currentTime = 0;
+      } catch {
+        // Ignore if media is not seekable yet
+      }
+    }
+
+    let cancelled = false;
+
+    if (isPlaying) {
+      const playPromise = audio.play();
+      if (playPromise !== undefined) {
+        playPromise.catch((err: unknown) => {
+          if (cancelled) return;
+          if ((err as { name?: string })?.name === "AbortError") return;
+          console.error(err);
+        });
+      }
+    } else {
+      audio.pause();
+    }
+
+    return () => {
+      cancelled = true;
+    };
   }, [isPlaying, currentTrack]);
 
   // Sync volume/mute with HTMLAudioElement
@@ -70,12 +123,6 @@ export default function AudioPlayer() {
     audioRef.current.volume = volume;
     audioRef.current.muted = isMuted;
   }, [volume, isMuted, currentTrack]);
-
-  useEffect(() => {
-    setCurrentTime(0);
-    setDuration(0);
-    setJustAdded(false);
-  }, [currentTrack?.id]);
 
   if (!currentTrack) return null;
 
@@ -124,6 +171,11 @@ export default function AudioPlayer() {
         ref={audioRef}
         src={currentTrack.audioPath}
         onLoadedMetadata={() => {
+          if (audioRef.current && Number.isFinite(audioRef.current.duration)) {
+            setDuration(audioRef.current.duration);
+          }
+        }}
+        onDurationChange={() => {
           if (audioRef.current && Number.isFinite(audioRef.current.duration)) {
             setDuration(audioRef.current.duration);
           }
